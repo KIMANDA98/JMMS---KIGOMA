@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JMMS - Mahakama Kanda ya Kigoma</title>
+<script src="https://jsdelivr.net"></script>
+<style>
+body{font-family:sans-serif;margin:0;background:#f0f4f8;color:#2d3748}
+header{background:#1a365d;color:#fff;padding:15px;text-align:center;border-bottom:4px solid #d69e2e}
+header h1{margin:0;font-size:1.1rem}
+header p{margin:4px 0 0;font-size:0.8rem;color:#e2e8f0}
+.ubar{background:#edf2f7;padding:8px 15px;display:flex;justify-content:space-between;align-items:center;font-size:0.8rem;border-bottom:1px solid #cbd5e0}
+.lout{background:#c53030;color:#fff;border:none;padding:5px 10px;border-radius:4px;font-weight:bold;cursor:pointer}
+nav{display:flex;background:#2b6cb0;position:sticky;top:0;z-index:10}
+nav button{flex:1;padding:12px 5px;border:none;background:none;color:#fff;font-weight:bold;font-size:0.8rem;cursor:pointer}
+nav button.active{background:#1a365d;border-bottom:3px solid #d69e2e}
+.wrap{padding:15px;max-width:800px;margin:auto}
+.sec{display:none}.sec.active{display:block}
+.lbox{background:#fff;padding:20px;border-radius:8px;max-width:400px;margin:20px auto;border-top:4px solid #1a365d;box-shadow:0 2px 6px rgba(0,0,0,0.1)}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:15px}
+.card{background:#fff;padding:10px;border-radius:8px;text-align:center;border-top:4px solid #2b6cb0;box-shadow:0 1px 3px rgba(0,0,0,0.08)}
+.card h3{margin:0;font-size:1.5rem;color:#1a365d}
+.card p{margin:4px 0 0;font-size:0.7rem;color:#718096;font-weight:bold}
+.fg{margin-bottom:10px}
+label{display:block;font-weight:bold;margin-bottom:4px;font-size:0.85rem}
+input,select,textarea{width:100%;padding:9px;border:1px solid #cbd5e0;border-radius:5px;box-sizing:border-box;font-size:0.9rem;background:#fff}
+.btn{background:#1a365d;color:#fff;padding:10px;border:none;border-radius:5px;width:100%;font-weight:bold;margin-top:6px;cursor:pointer;font-size:0.85rem}
+.btn:disabled{background:#a0aec0;cursor:not-allowed}
+.btn-s{background:#2f855a}.btn-w{background:#dd6b20}.btn-i{background:#2b6cb0}.btn-d{background:#c53030}.btn-prt{background:#4a5568}
+.item{background:#fff;padding:12px;border-radius:8px;margin-bottom:12px;border-left:5px solid #d69e2e;box-shadow:0 1px 3px rgba(0,0,0,0.1)}
+.bdg{padding:3px 8px;border-radius:10px;font-size:0.7rem;font-weight:bold;color:#fff;background:#dd6b20;float:right}
+.bdg.done{background:#2f855a}.bdg.ver{background:#2b6cb0}.bdg.rej{background:#c53030}
+.prio{display:inline-block;padding:2px 6px;border-radius:4px;font-size:0.7rem;font-weight:bold;margin-bottom:5px}
+.p-dharura{background:#fed7d7;color:#9b2c2c}.p-kawaida{background:#e2e8f0;color:#2d3748}.p-kinga{background:#c6f6d5;color:#22543d}
+.box-info{background:#f7fafc;padding:8px;border-radius:5px;border:1px solid #e2e8f0;margin:6px 0;font-size:0.8rem}
+.jimg{max-width:100%;max-height:200px;border-radius:5px;margin-top:8px;display:block;border:1px solid #cbd5e0}
+table{width:100%;border-collapse:collapse;background:#fff;font-size:0.8rem}
+th,td{padding:8px;border:1px solid #e2e8f0;text-align:left}
+th{background:#1a365d;color:#fff}
+.loader{text-align:center;padding:20px;color:#2b6cb0;font-weight:bold}
+@media print {
+  header, .ubar, nav, .btn, #scr-login, .no-print { display: none !important; }
+  body { background: #fff; }
+  .item { box-shadow: none; border: 1px solid #000; page-break-inside: avoid; }
+}
+</style>
+</head>
+
+  <body>
+<header><h1>MAHAKAMA YA TANZANIA - KANDA YA KIGOMA</h1><p>Mfumo wa Usimamizi wa Matengenezo (JMMS)</p></header>
+
+<div id="scr-login" class="wrap"><div class="lbox">
+<h3 style="margin-top:0;text-align:center;color:#1a365d">Ingia Kwenye Mfumo</h3>
+<div class="fg"><label>Chagua Idara / Cheo:</label><select id="role">
+<option value="fundi">Fundi Sanifu (Ujenzi)</option>
+<option value="jaji">Mhe. Jaji Mfawidhi</option>
+<option value="mtendaji">Mtendaji wa Mahakama</option>
+<option value="manunuzi">Afisa Manunuzi (PMU)</option>
+<option value="uhasibu">Mhasibu (Accounts)</option>
+<option value="ukaguzi">Mkaguzi wa Ndani (Audit)</option>
+<option value="kituo">Mkuu wa Kituo (Hakimu)</option>
+</select></div>
+<div class="fg"><label>Nywila:</label><input type="password" id="pin" placeholder="Ingiza nywila"></div>
+<button type="button" class="btn" onclick="ingia()">Ingia</button>
+<p style="font-size:0.75rem;color:#718096;text-align:center;margin-top:10px">Nywila ya majaribio: <b>1234</b></p>
+</div></div>
+
+<div id="scr-app" style="display:none">
+<div class="ubar"><span id="ulabel">Mtumiaji</span><button type="button" class="lout" onclick="toka()">Toka</button></div>
+<nav id="nbar">
+  <button type="button" class="active" onclick="showTab('dash', this)">Dashibodi</button>
+  <button type="button" class="btn-nav" onclick="showTab('new', this)">+ Ombi Jipya</button>
+  <button type="button" class="btn-nav" onclick="showTab('prev', this)">Ukaguzi Kinga</button>
+</nav>
+
+<div class="wrap">
+<div id="dash" class="sec active">
+<div class="cards">
+<div class="card"><h3 id="stot">0</h3><p>Maombi Yote</p></div>
+<div class="card"><h3 id="spen">0</h3><p>Yanaendelea</p></div>
+<div class="card"><h3 id="sdon">0</h3><p>Yamekamilika</p></div>
+</div>
+<div style="display:flex;gap:8px;margin-bottom:12px" class="no-print">
+  <button type="button" class="btn btn-i" style="margin:0" onclick="pakiaMaombi()">🔄 Onyesha Upya (Refresh)</button>
+  <button type="button" class="btn btn-prt" style="margin:0" onclick="window.print()">🖨️ Chapisha Ripoti</button>
+</div>
+<h4>Orodha ya Kazi Kanda Nzima</h4>
+<div id="dlist"><div class="loader">Inapakia taarifa kutoka mtandaoni...</div></div>
+</div>
+
+<div id="new" class="sec"><h3>Fomu ya Job Card</h3>
+<div class="fg"><label>Kituo:</label><select id="kituo">
+<option>Mahakama Kuu Kigoma</option><option>Makazi ya Jaji Mfawidhi</option>
+<option>Mahakama ya Wilaya Kigoma</option><option>Mahakama ya Wilaya Kasulu</option>
+<option>Mahakama ya Wilaya Kibondo</option><option>Mahakama ya Wilaya Kakonko</option>
+<option>Mahakama ya Wilaya Buhigwe</option><option>Mahakama ya Wilaya Uvinza</option>
+<option>Mahakama ya Mwanzo Ujiji</option><option>Mahakama ya Mwanzo Mwandiga</option>
+<option>Mahakama ya Mwanzo Mwanga</option><option>Mahakama ya Mwanzo Makere</option>
+<option>Mahakama ya Mwanzo Nguruka</option><option>Mahakama ya Mwanzo Nyamidaho</option>
+<option>Mahakama ya Mwanzo Mabamba</option><option>Mahakama ya Mwanzo Heru Juu</option>
+</select></div>
+<div class="fg"><label>Aina ya Ombi:</label><select id="prio">
+<option value="Dharura (Saa 24)">Dharura (Inahatarisha Usalama/Nyaraka)</option>
+<option value="Kawaida">Kawaida (Ukarabati wa Kawaida)</option>
+<option value="Matengenezo ya Kinga">Matengenezo ya Kinga (Preventive)</option>
+</select></div>
+<div class="fg"><label>Eneo / Chumba:</label><input type="text" id="eneo" placeholder="Mfano: Masijala, Paa, Choo"></div>
+<div class="fg"><label>Maelezo ya Hitilafu:</label><textarea id="hitilafu" rows="3" placeholder="Eleza tatizo kwa kina..."></textarea></div>
+<div class="fg"><label>Picha ya Hitilafu (Hiari):</label><input type="file" id="picha" accept="image/*"></div>
+<div class="fg"><label>Mwombaji (Jina na Cheo):</label><input type="text" id="mwombaji" placeholder="Mfano: Hakimu Mfawidhi Kasulu"></div>
+<button type="button" id="btnTuma" class="btn btn-s" onclick="tuma()">Tuma Ombi Mtandaoni</button>
+</div>
+
+<div id="prev" class="sec"><h3>Ratiba ya Ukaguzi wa Kinga</h3><table>
+<tr><th>Robo</th><th>Vituo</th><th>Mifumo Nyeti</th></tr>
+<tr><td><b>Robo 1</b> (Jul-Sep)</td><td>Mahakama Kuu & Makazi</td><td>Mapaa, Umeme, Lifti, Jenereta, AC</td></tr>
+<tr><td><b>Robo 2</b> (Okt-Des)</td><td>Mahakama za Wilaya</td><td>Kuta, Mapaa (mvua), Maji, Zimamoto</td></tr>
+<tr><td><b>Robo 3</b> (Jan-Mac)</td><td>Mahakama za Mwanzo</td><td>Paa, Milango, Vyoo, Sakafu (BOQ)</td></tr>
+<tr><td><b>Robo 4</b> (Apr-Jun)</td><td>Kanda Nzima</td><td>Tathmini ya ukarabati & kufunga mwaka</td></tr>
+</table></div>
+</div></div>
+
+    <script>
+const SUPABASE_URL = "https://supabase.co";
+const SUPABASE_KEY = "sb_publishable_zrUp_rBjsGuQZfElgSIvCA_-0nLfiwx";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+var role = "";
+var roleNames = {fundi:"Fundi Sanifu",jaji:"Mhe. Jaji Mfawidhi",mtendaji:"Mtendaji wa Mahakama",manunuzi:"Afisa Manunuzi (PMU)",uhasibu:"Mhasibu",ukaguzi:"Mkaguzi wa Ndani",kituo:"Mkuu wa Kituo"};
+var pins = {fundi:"1234",jaji:"1234",mtendaji:"1234",manunuzi:"1234",uhasibu:"1234",ukaguzi:"1234",kituo:"1234"};
+
+function ingia(){
+  var r = document.getElementById('role').value;
+  var p = document.getElementById('pin').value;
+  if(p === pins[r]){
+    role = r;
+    document.getElementById('ulabel').innerText = "Cheo: " + roleNames[r];
+    document.getElementById('scr-login').style.display = 'none';
+    document.getElementById('scr-app').style.display = 'block';
+    pakiaMaombi();
+  } else {
+    alert("Nywila si sahihi! Jaribu tena.");
+  }
+}
+
+function toka(){
+  role = "";
+  document.getElementById('pin').value = "";
+  document.getElementById('scr-app').style.display = 'none';
+  document.getElementById('scr-login').style.display = 'block';
+}
+
+function showTab(id, btn){
+  document.querySelectorAll('.sec').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+async function tuma(){
+  var kituo = document.getElementById('kituo').value;
+  var prio = document.getElementById('prio').value;
+  var eneo = document.getElementById('eneo').value.trim();
+  var hitilafu = document.getElementById('hitilafu').value.trim();
+  var mwombaji = document.getElementById('mwombaji').value.trim();
+  var fileInput = document.getElementById('picha');
+  var btn = document.getElementById('btnTuma');
+
+  if(!eneo || !hitilafu || !mwombaji){
+    alert("Tafadhali jaza Eneo, Maelezo ya Hitilafu, na Jina la Mwombaji.");
+    return;
+  }
+
+  btn.disabled = true;
+  btn.innerText = "Inatuma taarifa...";
+  var pichaUrl = "";
+
+  if(fileInput.files.length > 0){
+    var file = fileInput.files[0];
+    var fileName = Date.now() + "_" + file.name.replace(/[^a-zA-Z0-9.]/g, '_');
+    const { data: upData, error: upErr } = await db.storage.from('picha_matengenezo').upload(fileName, file);
+    if(!upErr){
+      const { data: pubUrl } = db.storage.from('picha_matengenezo').getPublicUrl(fileName);
+      pichaUrl = pubUrl.publicUrl;
+    }
+  }
+
+  const { error } = await db.from('job_cards').insert([{
+    kituo: kituo,
+    aina_ya_ombi: prio,
+    eneo: eneo,
+    maelezo: hitilafu,
+    mwombaji: mwombaji,
+    picha_url: pichaUrl,
+    hali: "Inasubiri Tathmini ya Fundi"
+  }]);
+
+  btn.disabled = false;
+  btn.innerText = "Tuma Ombi Mtandaoni";
+
+  if(error){
+    alert("Hitilafu imetokea: " + error.message);
+  } else {
+    alert("Hongera! Job Card imetumwa na kuhifadhiwa kanda nzima.");
+    document.getElementById('eneo').value = "";
+    document.getElementById('hitilafu').value = "";
+    document.getElementById('mwombaji').value = "";
+    document.getElementById('picha').value = "";
+    showTab('dash', document.querySelector('nav button'));
+    pakiaMaombi();
+  }
+}
+
+async function pakiaMaombi(){
+  var list = document.getElementById('dlist');
+  list.innerHTML = '<div class="loader">Inapakua maombi kutoka mtandaoni...</div>';
+
+  const { data, error } = await db.from('job_cards').select('*').order('created_at', { ascending: false });
+
+  if(error){
+    list.innerHTML = '<div class="loader" style="color:red">Imeshindwa kupakia: ' + error.message + '</div>';
+    return;
+  }
+
+  var tot = data.length;
+  var don = data.filter(j => j.hali === "Imekamilika").length;
+  var pen = tot - don;
+
+  document.getElementById('stot').innerText = tot;
+  document.getElementById('spen').innerText = pen;
+  document.getElementById('sdon').innerText = don;
+
+  if(tot === 0){
+    list.innerHTML = '<div class="loader" style="color:#718096">Hakuna maombi yaliyotumwa bado. Bofya "+ Ombi Jipya" kuanza.</div>';
+    return;
+  }
+
+  list.innerHTML = "";
+  data.forEach(j => {
+    var tarehe = new Date(j.created_at).toLocaleDateString('sw-TZ');
+    var pClass = j.aina_ya_ombi.includes('Dharura') ? 'p-dharura' : (j.aina_ya_ombi.includes('Kinga') ? 'p-kinga' : 'p-kawaida');
+    var bClass = j.hali === 'Imekamilika' ? 'done' : (j.hali.includes('Imeidhinishwa') ? 'ver' : '');
+    var boqTxt = j.gharama_boq > 0 ? "TZS " + Number(j.gharama_boq).toLocaleString() : "Bado haijawekwa";
+
+    var vitendoHtml = "";
+    if(role === "fundi"){
+      vitendoHtml = `<div class="no-print" style="margin-top:8px;border-top:1px solid #cbd5e0;padding-top:8px">
+        <input type="number" id="boq_${j.id}" placeholder="Weka Gharama (BOQ) TZS" style="margin-bottom:5px" value="${j.gharama_boq || ''}">
+        <input type="text" id="maoni_${j.id}" placeholder="Maoni ya kiufundi / vifaa" style="margin-bottom:5px" value="${j.maoni_fundi || ''}">
+        <button class="btn btn-w" onclick="sasisha(${j.id}, 'Inasubiri Idhini ya Mtendaji')">Hifadhi BOQ & Tuma kwa Mtendaji</button>
+        <button class="btn btn-s" onclick="sasisha(${j.id}, 'Imekamilika')">Thibitisha Kazi Imekamilika</button>
+      </div>`;
+    } else if(role === "mtendaji" || role === "jaji"){
+      vitendoHtml = `<div class="no-print" style="margin-top:8px;border-top:1px solid #cbd5e0;padding-top:8px">
+        <button class="btn btn-i" onclick="sasisha(${j.id}, 'Imeidhinishwa - Kwa PMU & Uhasibu')">Idhinisha Ukarabati & Fedha</button>
+      </div>`;
+    } else if(role === "manunuzi" || role === "uhasibu"){
+      vitendoHtml = `<div class="no-print" style="margin-top:8px;border-top:1px solid #cbd5e0;padding-top:8px">
+        <button class="btn btn-i" onclick="sasisha(${j.id}, 'Vifaa Vimenunuliwa - Kazini')">Thibitisha Manunuzi / Malipo</button>
+      </div>`;
+    } else if(role === "kituo" || role === "ukaguzi"){
+      vitendoHtml = `<div class="no-print" style="margin-top:8px;border-top:1px solid #cbd5e0;padding-top:8px">
+        <button class="btn btn-s" onclick="sasisha(${j.id}, 'Imekamilika')">Thibitisha Kazi Imefanyika Kituoni</button>
+      </div>`;
+    }
+
+    list.innerHTML += `
+    <div class="item">
+      <span class="bdg ${bClass}">${j.hali}</span>
+      <span class="prio ${pClass}">${j.aina_ya_ombi}</span>
+      <h4 style="margin:4px 0;color:#1a365d">JC-00${j.id} | ${j.kituo}</h4>
+      <div style="font-size:0.75rem;color:#718096">Tarehe: ${tarehe} | Mwombaji: <b>${j.mwombaji}</b></div>
+      <div class="box-info">
+        <b>Eneo:</b> ${j.eneo}<br>
+        <b>Hitilafu:</b> ${j.maelezo}<br>
+        <b>Gharama (BOQ):</b> ${boqTxt}<br>
+        ${j.maoni_fundi ? '<b>Maoni ya Fundi:</b> ' + j.maoni_fundi : ''}
+      </div>
+      ${j.picha_url ? '<img src="'+j.picha_url+'" class="jimg" alt="Picha ya hitilafu">' : ''}
+      ${vitendoHtml}
+    </div>`;
+  });
+}
+
+async function sasisha(id, haliMpya){
+  var updates = { hali: haliMpya };
+  if(role === "fundi"){
+    var b = document.getElementById('boq_' + id).value;
+    var m = document.getElementById('maoni_' + id).value;
+    if(b) updates.gharama_boq = Number(b);
+    if(m) updates.maoni_fundi = m;
+  }
+  const { error } = await db.from('job_cards').update(updates).eq('id', id);
+  if(error){
+    alert("Imeshindwa kusasisha: " + error.message);
+  } else {
+    alert("Taarifa zimesasishwa mtandaoni!");
+    pakiaMaombi();
+  }
+}
+</script>
+</body>
+</html>
